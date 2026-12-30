@@ -64,8 +64,8 @@ CREATE TABLE IF NOT EXISTS dim_places (
     place_id         SERIAL          PRIMARY KEY,
     city             TEXT,
     title            TEXT,
-    rating           DECIMAL(3, 1),
-    reviews          DECIMAL(3, 1),
+    rating           DECIMAL(4, 1),
+    reviews          DECIMAL(10, 1),
     description      TEXT,
     tips             TEXT,
     address          TEXT,
@@ -93,3 +93,9 @@ CREATE TABLE IF NOT EXISTS fact_trips (
 ALTER TABLE dim_hotels ALTER COLUMN hotel_name DROP NOT NULL;
 ALTER TABLE dim_hotels ALTER COLUMN price       DROP NOT NULL;
 ALTER TABLE dim_hotels ALTER COLUMN review_score DROP NOT NULL;
+
+-- Widen dim_places numeric columns for existing databases. Review counts go
+-- above 99.9 (up to 10,526 in places.csv), which caused "numeric field
+-- overflow" (PostgreSQL 22003) with the original DECIMAL(3, 1) definition.
+ALTER TABLE dim_places ALTER COLUMN rating  TYPE DECIMAL(4, 1);
+ALTER TABLE dim_places ALTER COLUMN reviews TYPE DECIMAL(10, 1);
